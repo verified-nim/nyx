@@ -98,18 +98,12 @@ proc installed(st: State): seq[string] =
     for name in p.skills:
       if name notin result: result.add name
 
-type Shown = enum
-  AllSkills  ## a line for every skill that changed, in any project
-  OwnSkills  ## the summary, and lines for this project's skills only
-  NoSkills   ## nothing, unless the clone is new
-
-proc report(c: Ctx; fresh: bool; diff: seq[string]; shown: Shown) =
+proc report(c: Ctx; fresh: bool; diff: seq[string]) =
   ## What a refresh did to the skills nyx installed, wherever they are.
   let store = skillsDir(c.data)
   if fresh:
     field "skills", $discover(store).len & " available"
     return
-  if shown == NoSkills: return
   let all = installed(c.st)
   if all.len == 0:
     field "skills", "none installed"
@@ -127,14 +121,10 @@ proc report(c: Ctx; fresh: bool; diff: seq[string]; shown: Shown) =
   let projects = c.st.projects.len
   counts.add "in " & $projects & (if projects == 1: " project" else: " projects")
   field "skills", counts.join(", ")
-  let idx = c.st.find(c.root)
-  let own = if shown == OwnSkills and idx >= 0: c.st.projects[idx].skills else: @[]
-  for name in updated:
-    if shown == AllSkills or name in own: done(name, "updated")
-  for name in vanished:
-    if shown == AllSkills or name in own: gone(name, "removed upstream")
+  for name in updated: done(name, "updated")
+  for name in vanished: gone(name, "removed upstream")
 
-proc refresh(c: var Ctx; shown = AllSkills): bool =
+proc refresh(c: var Ctx): bool =
   ## Clone or fast-forward the skills repository, then bring copied installs
   ## in every project up to date: the clone and its applied revision are
   ## shared. Reports the outcome. Records the check time either way.
@@ -175,7 +165,7 @@ proc refresh(c: var Ctx; shown = AllSkills): bool =
           warn "could not refresh " & display(inst.path)
   if complete and newRev.len > 0: c.st.repoRev = newRev
   save(c)
-  report(c, fresh, diff, shown)
+  report(c, fresh, diff)
   result = true
 
 # --- the project view ---------------------------------------------------------
@@ -227,7 +217,7 @@ proc status(c: var Ctx) =
     return
   let due = isStale(c.st, now())
   if due:
-    discard refresh(c, OwnSkills)
+    discard refresh(c)
     line()
   header(c, c.st.projects[idx])
   if not due: field "checked", ago(c.st.lastCheck)
@@ -255,8 +245,8 @@ proc install(c: var Ctx; wanted: seq[string]) =
 
   let store = skillsDir(c.data)
   let fresh = not dirExists($store)
-  let fetched = refresh(c, NoSkills)
-  if fresh or not fetched: line()
+  let fetched = refresh(c)
+  line()
   if not fetched and fresh: quit(1)
 
   let catalog = discover(store)
