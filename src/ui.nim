@@ -1,21 +1,23 @@
 ## Terminal look, matching the skill table page: the terminal's own ink and
 ## muted text with soft status colors, so light and dark themes both work.
 
-import std/[syncio, strutils, terminal]
+import std/[syncio, strutils, terminal, envvars]
 
 const
   Logo = slurp("../assets/logo.ans")
-  Reset = ansiResetCode
-
-let
-  Muted = ansiStyleCode(styleDim)
-  Good = ansiForegroundColorCode(fgGreen)
-  Caution = ansiForegroundColorCode(fgYellow)
-  Alert = ansiForegroundColorCode(fgRed)
 
 proc interactive*(): bool =
   ## False when stdout is not a terminal: no animation, no redraws.
   terminal.isatty(stdout)
+
+let
+  # No escape codes off a terminal or under NO_COLOR (no-color.org).
+  Color = interactive() and getEnv("NO_COLOR").len == 0
+  Reset = if Color: ansiResetCode else: ""
+  Muted = if Color: ansiStyleCode(styleDim) else: ""
+  Good = if Color: ansiForegroundColorCode(fgGreen) else: ""
+  Caution = if Color: ansiForegroundColorCode(fgYellow) else: ""
+  Alert = if Color: ansiForegroundColorCode(fgRed) else: ""
 
 proc put*(s: string) =
   stdout.write s
@@ -26,7 +28,7 @@ proc line*(s = "") =
 
 proc banner*() =
   ## Header for every command on a terminal: the N, Y and X tiles and a tagline.
-  if not interactive(): return
+  if not Color: return
   line()
   put Logo & Reset
   line()
@@ -47,7 +49,7 @@ proc fail*(s: string) =
 proc dim*(s: string): string = Muted & s & Reset
 
 proc mark(sign, label, detail: string) =
-  line "  " & sign & Reset & alignLeft(label, 25) & "  " & dim(detail)
+  line "  " & sign & Reset & alignLeft(label, 31) & "  " & dim(detail)
 
 proc done*(label, detail: string) = mark(Good & "+ ", label, detail)
 

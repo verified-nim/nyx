@@ -88,7 +88,7 @@ proc projectRoot*(start: Path): Path {.raises.} =
 proc toJson(t: var JsonTree; p: Path; opts: JsonOptions) =
   toJson(t, $p, opts)
 
-proc fromJson(c: var JsonNode; t: typedesc[Path]; opts: JsonOptions): Path =
+proc fromJson(c: var JsonNode; t: typedesc[Path]; opts: var JsonOptions): Path {.raises.} =
   path(fromJson(c, string, opts))
 
 proc schemaVersion(t: var JsonTree): int64 =
@@ -104,7 +104,11 @@ proc parseState*(text: string): Opt[State] =
   ## schema version.
   var t = parseJson(text)
   if hasError(t) or schemaVersion(t) != SchemaVersion: return none[State]()
-  var s = fromJson(t, State)
+  var s: State
+  try:
+    s = fromJson(t, State)
+  except:
+    return none[State]()
   if s.checkEvery <= 0:
     s.checkEvery = DefaultCheckEvery
   result = some(s)

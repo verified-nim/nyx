@@ -71,7 +71,7 @@ proc notes(c: Ctx) =
 
 proc page() =
   line "  " & dim("pick your skills at ") & PageUrl
-  line "  " & dim("then run the command it gives you in your project")
+  line "  " & dim("then run its command in your project")
 
 # --- updating ---------------------------------------------------------------
 
@@ -79,10 +79,10 @@ proc explain(r: GitResult; output: string; setup: bool) =
   case r
   of Done: discard
   of NoGit:
-    fail "git not found" & dim("  nyx uses git to fetch skills")
+    fail "git not found" & dim("  nyx needs git")
   of NoAccess:
     warn "no access to the skills repository"
-    if setup: line "    " & dim("check your GitHub login, e.g. gh auth status")
+    if setup: line "    " & dim("check your GitHub login: gh auth status")
     else: line "    " & dim("installed skills stay; updates unavailable")
   of Offline:
     warn "offline" & dim("  installed skills stay; try again later")
@@ -98,12 +98,18 @@ proc installed(st: State): seq[string] =
     for name in p.skills:
       if name notin result: result.add name
 
-proc report(c: Ctx; fresh: bool; diff: seq[string]) =
+type Shown = enum
+  AllSkills  ## a line for every skill that changed, in any project
+  OwnSkills  ## the summary, and lines for this project's skills only
+  NoSkills   ## nothing, unless the clone is new
+
+proc report(c: Ctx; fresh: bool; diff: seq[string]; shown: Shown) =
   ## What a refresh did to the skills nyx installed, wherever they are.
   let store = skillsDir(c.data)
   if fresh:
     field "skills", $discover(store).len & " available"
     return
+  if shown == NoSkills: return
   let all = installed(c.st)
   if all.len == 0:
     field "skills", "none installed"
@@ -118,11 +124,17 @@ proc report(c: Ctx; fresh: bool; diff: seq[string]) =
   if updated.len > 0: counts.add $updated.len & " updated"
   if vanished.len > 0: counts.add $vanished.len & " removed upstream"
   counts.add $(all.len - updated.len - vanished.len) & " current"
+  let projects = c.st.projects.len
+  counts.add "in " & $projects & (if projects == 1: " project" else: " projects")
   field "skills", counts.join(", ")
-  for name in updated: done(name, "updated")
-  for name in vanished: gone(name, "removed upstream")
+  let idx = c.st.find(c.root)
+  let own = if shown == OwnSkills and idx >= 0: c.st.projects[idx].skills else: @[]
+  for name in updated:
+    if shown == AllSkills or name in own: done(name, "updated")
+  for name in vanished:
+    if shown == AllSkills or name in own: gone(name, "removed upstream")
 
-proc refresh(c: var Ctx): bool =
+proc refresh(c: var Ctx; shown = AllSkills): bool =
   ## Clone or fast-forward the skills repository, then bring copied installs
   ## in every project up to date: the clone and its applied revision are
   ## shared. Reports the outcome. Records the check time either way.
@@ -163,7 +175,7 @@ proc refresh(c: var Ctx): bool =
           warn "could not refresh " & display(inst.path)
   if complete and newRev.len > 0: c.st.repoRev = newRev
   save(c)
-  report(c, fresh, diff)
+  report(c, fresh, diff, shown)
   result = true
 
 # --- the project view ---------------------------------------------------------
@@ -207,12 +219,15 @@ proc status(c: var Ctx) =
   notes(c)
   let idx = c.st.find(c.root)
   if idx < 0:
+    field "project", display(c.root)
+    field "skills", "none"
+    line()
     page()
     line()
     return
   let due = isStale(c.st, now())
   if due:
-    discard refresh(c)
+    discard refresh(c, OwnSkills)
     line()
   header(c, c.st.projects[idx])
   if not due: field "checked", ago(c.st.lastCheck)
@@ -240,8 +255,8 @@ proc install(c: var Ctx; wanted: seq[string]) =
 
   let store = skillsDir(c.data)
   let fresh = not dirExists($store)
-  let fetched = refresh(c)
-  line()
+  let fetched = refresh(c, NoSkills)
+  if fresh or not fetched: line()
   if not fetched and fresh: quit(1)
 
   let catalog = discover(store)
@@ -367,13 +382,13 @@ proc main =
 
 Usage: nyx [install SKILL...|remove SKILL...|clear|update]
 
-  Run `nyx` alone to see this project's skills; it updates them when due.
+  Run `nyx` alone to see this project's skills; it updates all projects when due.
 
 Commands:
   install SKILL...  Add skills to this project
   remove SKILL...   Remove skills from this project
   clear             Remove all of this project's skills
-  update            Update skills now
+  update            Update skills in all projects
 
 Options:
   -h, --help  Show this help
