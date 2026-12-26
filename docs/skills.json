@@ -73,12 +73,11 @@
    },
    {
     "name": "nim-doc-comments",
-    "blurb": "Writes doc comments that say what the API does, and READMEs without padding.",
+    "blurb": "Writes doc comments that nim doc attaches, with runnable examples.",
     "langs": [
-     "nim",
-     "nimony"
+     "nim"
     ],
-    "chars": 335
+    "chars": 363
    },
    {
     "name": "nim-string-parsing",
