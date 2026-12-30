@@ -112,7 +112,7 @@ proc report(c: Ctx; fresh: bool; diff: seq[string]) =
   var vanished: seq[string] = @[]
   for name in all:
     if name notin diff: discard
-    elif dirExists($(store / path(name))): updated.add name
+    elif dirExists($(/(store, name))): updated.add name
     else: vanished.add name
   var counts: seq[string] = @[]
   if updated.len > 0: counts.add $updated.len & " updated"
@@ -189,7 +189,7 @@ proc list(c: Ctx; p: Project; added, restored: seq[string] = @[]) =
   for name in p.skills:
     if name in added: done(name, how(p, name))
     elif name in restored: done(name, "restored")
-    elif known and not dirExists($(store / path(name))):
+    elif known and not dirExists($(/(store, name))):
       warn(name, "removed upstream; nyx install drops it")
     elif not intact(p, name):
       warn(name, "changed or missing; nyx install " & name & " restores it")

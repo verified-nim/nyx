@@ -162,7 +162,7 @@ proc sync*(p: var Project; store: Path; dirs: seq[Path]; skills: seq[string];
   for d in dirs: bases.add p.root / d
   var want: seq[Path] = @[]
   for b in bases:
-    for s in skills: want.add b / path(s)
+    for s in skills: want.add(/(b, s))
 
   var keep: seq[Install] = @[]
   for inst in p.installs:
@@ -175,21 +175,21 @@ proc sync*(p: var Project; store: Path; dirs: seq[Path]; skills: seq[string];
 
   for b in bases:
     for s in skills:
-      let dest = b / path(s)
+      let dest = /(b, s)
       var have = false
       for inst in p.installs:
         if inst.path == dest:
           have = true
           break
       if not have:
-        let own = Install(path: dest, skill: s, mode: Link, source: store / path(s))
+        let own = Install(path: dest, skill: s, mode: Link, source: /(store, s))
         if intact(own):
           p.installs.add own
         elif taken(dest):
           result.collisions.add dest
         else:
           try:
-            place(p, s, store / path(s), dest, copy)
+            place(p, s, /(store, s), dest, copy)
             result.placed.add dest
           except:
             result.failed.add dest

@@ -18,7 +18,7 @@ env:
   NIMONY_REPO: https://github.com/nim-lang/nimony
   # Must be a commit on nim-lang/nimony master. `git fetch <sha>` at this depth
   # only succeeds while GitHub still advertises the commit.
-  NIMONY_COMMIT: 96b0e562e5f830ec46ad79ad4675d400223ee1b0
+  NIMONY_COMMIT: 21eb4c144ec80e0f3c9f5d243f52473b4e274a09
 
 jobs:
   build:
@@ -43,7 +43,6 @@ jobs:
           path: nyx
 
       - name: Clone nimony
-        # hastur clones nativenif next to it at nimony's `src/nativenif.commit`.
         run: |
           git init -q nimony
           git -C nimony fetch -q --depth 1 "$NIMONY_REPO" "$NIMONY_COMMIT"
@@ -73,8 +72,8 @@ jobs:
           repo-token: ${{ github.token }}
 
       - name: Build the nimony toolchain
-        # `build all` skips arkham + nifasm while ../nativenif is missing;
-        # asking for arkham by name clones it at the pin first.
+        # The first line builds hastur, and arkham with it; `build all` builds
+        # every tool `nimony n` needs, arkham and nifasm included.
         if: steps.toolchain.outputs.cache-hit != 'true'
         working-directory: nimony
         run: |

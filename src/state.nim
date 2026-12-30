@@ -49,10 +49,10 @@ proc dataDir*(): Path =
   ## `NYX_HOME` overrides the platform data directory.
   result = path(getEnv("NYX_HOME"))
   if result == path(""):
-    result = appdirs.getDataDir() / path("nyx")
+    result = /(appdirs.getDataDir(), "nyx")
 
-proc statePath*(data: Path): Path = data / path("state.json")
-proc skillsDir*(data: Path): Path = data / path("skills")
+proc statePath*(data: Path): Path = /(data, "state.json")
+proc skillsDir*(data: Path): Path = /(data, "skills")
 
 proc now*(): int = int(getTime().toUnix)
 
@@ -75,7 +75,7 @@ proc projectRoot*(start: Path): Path {.raises.} =
   let here = path(expandFilename($start))
   var dir = here
   while true:
-    let git = dir / path(".git")
+    let git = /(dir, ".git")
     if dirExists($git) or fileExists($git): return dir
     let up = parentDir(dir)
     if up == path("") or up == dir: break
@@ -130,7 +130,7 @@ proc loadState*(data: Path): tuple[state: State, corrupt: bool] =
   if parsed.isNone:
     result.corrupt = true
     try:
-      moveFile(file, data / path("state.json.bad"))
+      moveFile(file, /(data, "state.json.bad"))
     except:
       discard
   else:
@@ -142,6 +142,6 @@ proc saveState*(data: Path; s: State) {.raises.} =
   createDir(data)
   var t = toJson(s)
   let file = statePath(data)
-  let tmp = data / path("state.json.tmp")
+  let tmp = /(data, "state.json.tmp")
   writeFile($tmp, $t)
   moveFile(tmp, file)
