@@ -76,7 +76,7 @@ proc projectRoot*(start: Path): Path {.raises.} =
   result = path(expandFilename($start))
   for dir in parentDirs(result):
     let git = /(dir, ".git")
-    if dirExists($git) or fileExists($git): return dir
+    if dirExists(git) or fileExists(git): return dir
 
 # --- JSON -----------------------------------------------------------------
 
@@ -115,10 +115,10 @@ proc loadState*(data: Path): tuple[state: State, corrupt: bool] =
   ## `corrupt` reports that it had to be discarded.
   result = (state: newState(), corrupt: false)
   let file = statePath(data)
-  if not fileExists($file): return
+  if not fileExists(file): return
   var text = ""
   try:
-    text = readFile($file)
+    text = readFile(file)
   except:
     result.corrupt = true
     return
@@ -139,5 +139,5 @@ proc saveState*(data: Path; s: State) {.raises.} =
   var t = toJson(s)
   let file = statePath(data)
   let tmp = /(data, "state.json.tmp")
-  writeFile($tmp, $t)
+  writeFile(tmp, $t)
   moveFile(tmp, file)

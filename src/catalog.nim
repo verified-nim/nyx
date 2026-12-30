@@ -15,7 +15,7 @@ proc discover*(dir: Path): seq[string] =
   try:
     for kind, p in walkDir(dir, relative = true):
       let name = $p
-      if kind == pcDir and validName(name) and fileExists($(/(dir, p, "SKILL.md"))):
+      if kind == pcDir and validName(name) and fileExists(/(dir, p, "SKILL.md")):
         result.add name
   except:
     discard

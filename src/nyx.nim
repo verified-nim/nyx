@@ -112,7 +112,7 @@ proc report(c: Ctx; fresh: bool; diff: seq[string]) =
   var vanished: seq[string] = @[]
   for name in all:
     if name notin diff: discard
-    elif dirExists($(/(store, name))): updated.add name
+    elif dirExists(/(store, name)): updated.add name
     else: vanished.add name
   var counts: seq[string] = @[]
   if updated.len > 0: counts.add $updated.len & " updated"
@@ -129,7 +129,7 @@ proc refresh(c: var Ctx): bool =
   ## in every project up to date: the clone and its applied revision are
   ## shared. Reports the outcome. Records the check time either way.
   let store = skillsDir(c.data)
-  let fresh = not dirExists($store)
+  let fresh = not dirExists(store)
   let oldRev = c.st.repoRev
   var output = ""
   var r = Done
@@ -185,11 +185,11 @@ proc list(c: Ctx; p: Project; added, restored: seq[string] = @[]) =
   ## This project's skills, one line each: what just happened to it, or
   ## what needs attention.
   let store = skillsDir(c.data)
-  let known = dirExists($store)
+  let known = dirExists(store)
   for name in p.skills:
     if name in added: done(name, how(p, name))
     elif name in restored: done(name, "restored")
-    elif known and not dirExists($(/(store, name))):
+    elif known and not dirExists(/(store, name)):
       warn(name, "removed upstream; nyx install drops it")
     elif not intact(p, name):
       warn(name, "changed or missing; nyx install " & name & " restores it")
@@ -244,7 +244,7 @@ proc install(c: var Ctx; wanted: seq[string]) =
     quit(1)
 
   let store = skillsDir(c.data)
-  let fresh = not dirExists($store)
+  let fresh = not dirExists(store)
   let fetched = refresh(c)
   line()
   if not fetched and fresh: quit(1)

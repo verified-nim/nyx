@@ -69,7 +69,7 @@ let Targets* = @[
     markers: @[path(".cline"), path(".clinerules")],
     homeMarkers: @[path(".cline")], exe: "cline")]
 
-proc exists(p: Path): bool = dirExists($p) or fileExists($p)
+proc exists(p: Path): bool = dirExists(p) or fileExists(p)
 
 proc detect*(t: Target; root, home: Path): bool =
   ## Is this agent in use in `root`, or installed for the user at `home`?

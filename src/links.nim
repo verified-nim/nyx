@@ -23,7 +23,7 @@ type
 
 proc taken*(p: Path): bool =
   ## Anything at `p`, including a dangling symlink.
-  symlinkExists(p) or fileExists($p) or dirExists($p)
+  symlinkExists(p) or fileExists(p) or dirExists(p)
 
 proc intact*(inst: Install): bool =
   ## Does `inst` still have NYX's link target, or a real directory for a copy?
@@ -36,13 +36,13 @@ proc intact*(inst: Install): bool =
       except:
         result = false
   of Copy:
-    result = dirExists($inst.path) and not symlinkExists(inst.path)
+    result = dirExists(inst.path) and not symlinkExists(inst.path)
 
 # --- filesystem helpers -----------------------------------------------------
 
 proc ensureDir(dir: Path; p: var Project) {.raises.} =
   ## Create `dir` and its missing parents, recording each one NYX made.
-  if dirExists($dir): return
+  if dirExists(dir): return
   let up = parentDir(dir)
   if up != path("") and up != dir: ensureDir(up, p)
   createDir(dir)
@@ -65,7 +65,7 @@ proc copyTree(src, dest: Path; files: var seq[Path]) {.raises.} =
   for r in walkDirRec(src, yieldFilter = {pcFile, pcDir},
                       followFilter = {pcDir}, relative = true):
     if linked(dest, r): continue
-    if dirExists($(src / r)):
+    if dirExists(src / r):
       createDir(dest / r)
     else:
       let existed = taken(dest / r)
@@ -75,7 +75,7 @@ proc copyTree(src, dest: Path; files: var seq[Path]) {.raises.} =
         copied = true
       finally:
         # A failed copy can still have created a partial destination file.
-        if (copied or not existed) and fileExists($(dest / r)) and r notin files:
+        if (copied or not existed) and fileExists(dest / r) and r notin files:
           files.add r
 
 proc removeEmptyDirs(dir: Path) =
@@ -88,7 +88,7 @@ proc removeEmptyDirs(dir: Path) =
   discard tryRemoveFinalDir(dir)
 
 proc removeOurFile(dir, file: Path) =
-  if not linked(dir, file) and fileExists($(dir / file)):
+  if not linked(dir, file) and fileExists(dir / file):
     discard tryRemoveFile(dir / file)
 
 proc pruneDirs(p: var Project) =
@@ -96,7 +96,7 @@ proc pruneDirs(p: var Project) =
   var left: seq[Path] = @[]
   for i in countdown(p.dirs.high, 0):
     let d = p.dirs[i]
-    if dirExists($d) and not symlinkExists(d) and tryRemoveFinalDir(d) != Success:
+    if dirExists(d) and not symlinkExists(d) and tryRemoveFinalDir(d) != Success:
       left.add d
   p.dirs = @[]
   for i in countdown(left.high, 0): p.dirs.add left[i]
@@ -142,7 +142,7 @@ proc undo(inst: Install; rep: var Report) =
 proc resync*(inst: var Install) {.raises.} =
   ## Bring a copy up to date with its source. Links need nothing. A skill
   ## that vanished upstream keeps its last copy.
-  if inst.mode != Copy or not intact(inst) or not dirExists($inst.source): return
+  if inst.mode != Copy or not intact(inst) or not dirExists(inst.source): return
   var files: seq[Path] = @[]
   try:
     copyTree(inst.source, inst.path, files)
