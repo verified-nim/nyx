@@ -51,6 +51,7 @@ proc ensureDir(dir: Path; p: var Project) {.raises.} =
 proc linked(dir, file: Path): bool =
   ## Check only within the owned copy; configured directories above it may
   ## legitimately be links. A replaced parent must never redirect our work.
+  # Not `parentDirs`: it stops before `.`, which is the copy's own directory.
   var rel = file
   while rel != path(""):
     if symlinkExists(dir / rel): return true

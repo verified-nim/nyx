@@ -77,7 +77,7 @@ proc detect*(t: Target; root, home: Path): bool =
     if exists(root / m): return true
   let config = if t.homeEnv.len > 0: getEnv(t.homeEnv) else: ""
   if not config.isEmptyOrWhitespace:
-    if exists(path(config.strip()) / t.envDir): return true
+    if exists(expandTilde(path(config.strip())) / t.envDir): return true
   elif home != path(""):
     for m in t.homeMarkers:
       if exists(home / m): return true

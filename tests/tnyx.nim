@@ -126,6 +126,34 @@ proc testTargets(tmp: Path) {.raises.} =
       if had: putEnv(key, value)
       else: delEnv(key)
 
+proc testTilde(tmp: Path) {.raises.} =
+  ## A shell leaves the `~` of a quoted value as it is.
+  const homeKey = when defined(windows): "USERPROFILE" else: "HOME"
+  let home = /(tmp, "tilde-home")
+  let bare = /(tmp, "tilde-project")
+  for dir in [/(home, "agent"), /(home, "config", "goose"), bare]: createDir(dir)
+  var saved: seq[(string, bool, string)] = @[]
+  for key in [homeKey, "PATH", "NYX_HOME", "CLAUDE_CONFIG_DIR", "XDG_CONFIG_HOME"]:
+    saved.add (key, existsEnv(key), getEnv(key))
+  try:
+    for (key, had, value) in saved: delEnv(key)
+    putEnv(homeKey, $home)
+    putEnv("PATH", $(/(tmp, "tilde-bin")))
+    for (value, want) in [("~/data", /(home, "data")), ("~", home),
+                          ("~other/data", path("~other/data")), ($bare, bare)]:
+      putEnv("NYX_HOME", value)
+      check(dataDir() == want, "NYX_HOME " & value & " is " & $want & ", got " & $dataDir())
+    putEnv("CLAUDE_CONFIG_DIR", "~/agent")
+    check(detect(Targets[byId("claude")], bare, home), "config override expands ~")
+    putEnv("CLAUDE_CONFIG_DIR", "~/missing")
+    check(not detect(Targets[byId("claude")], bare, home), "a missing ~ override detects nothing")
+    putEnv("XDG_CONFIG_HOME", "~/config")
+    check(detect(Targets[byId("goose")], bare, home), "XDG root expands ~")
+  finally:
+    for (key, had, value) in saved:
+      if had: putEnv(key, value)
+      else: delEnv(key)
+
 proc testState(tmp: Path) {.raises.} =
   let data = tmp / path("data")
   let fresh = loadState(data)
@@ -552,6 +580,7 @@ proc main() =
       failures += testPaths()
     testState(tmp)
     testTargets(tmp)
+    testTilde(tmp)
     testStale()
     testNames()
     testCatalog(tmp)

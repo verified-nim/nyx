@@ -47,7 +47,8 @@ proc newState*(): State =
 
 proc dataDir*(): Path =
   ## `NYX_HOME` overrides the platform data directory.
-  result = path(getEnv("NYX_HOME"))
+  # a shell leaves the ~ of a quoted `NYX_HOME="~/x"` as it is
+  result = expandTilde(path(getEnv("NYX_HOME")))
   if result == path(""):
     result = /(appdirs.getDataDir(), "nyx")
 
@@ -72,15 +73,10 @@ proc projectRoot*(start: Path): Path {.raises.} =
   ## Canonical root for `start`: the nearest enclosing directory holding a
   ## `.git` entry (a directory, or a file for worktrees), else `start`.
   ## Symlinks are resolved so one project has one key.
-  let here = path(expandFilename($start))
-  var dir = here
-  while true:
+  result = path(expandFilename($start))
+  for dir in parentDirs(result):
     let git = /(dir, ".git")
     if dirExists($git) or fileExists($git): return dir
-    let up = parentDir(dir)
-    if up == path("") or up == dir: break
-    dir = up
-  result = here
 
 # --- JSON -----------------------------------------------------------------
 
