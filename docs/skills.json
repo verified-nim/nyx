@@ -9,16 +9,7 @@
      "nim",
      "nimony"
     ],
-    "chars": 275
-   },
-   {
-    "name": "nim-syntax-pitfalls",
-    "blurb": "Fixes compile errors caused by whitespace, brackets and operator grouping.",
-    "langs": [
-     "nim",
-     "nimony"
-    ],
-    "chars": 292
+    "chars": 201
    },
    {
     "name": "nim-api-design",
@@ -27,7 +18,7 @@
      "nim",
      "nimony"
     ],
-    "chars": 298
+    "chars": 222
    },
    {
     "name": "nim-code-organization",
@@ -52,7 +43,7 @@
     "langs": [
      "nimony"
     ],
-    "chars": 337
+    "chars": 206
    },
    {
     "name": "nim-ownership-hooks",
@@ -77,7 +68,7 @@
     "langs": [
      "nim"
     ],
-    "chars": 363
+    "chars": 206
    },
    {
     "name": "nim-string-parsing",
@@ -86,7 +77,7 @@
      "nim",
      "nimony"
     ],
-    "chars": 333
+    "chars": 205
    },
    {
     "name": "nimony-plugins",
@@ -108,7 +99,7 @@
      "nim",
      "nimony"
     ],
-    "chars": 329
+    "chars": 200
    },
    {
     "name": "nim-fuzzing",
@@ -116,7 +107,7 @@
     "langs": [
      "nim"
     ],
-    "chars": 295
+    "chars": 213
    },
    {
     "name": "nim-debugging",
@@ -124,7 +115,7 @@
     "langs": [
      "nim"
     ],
-    "chars": 302
+    "chars": 243
    },
    {
     "name": "nim-defect-analysis",
@@ -142,7 +133,7 @@
      "nim",
      "nimony"
     ],
-    "chars": 583
+    "chars": 384
    },
    {
     "name": "nim-bug-reporting",
@@ -150,7 +141,7 @@
     "langs": [
      "nim"
     ],
-    "chars": 307
+    "chars": 236
    },
    {
     "name": "nimony-bug-reporting",
@@ -171,7 +162,7 @@
     "langs": [
      "nim"
     ],
-    "chars": 326
+    "chars": 233
    },
    {
     "name": "nim-autovectorization",
@@ -179,7 +170,7 @@
     "langs": [
      "nim"
     ],
-    "chars": 349
+    "chars": 294
    },
    {
     "name": "nimony-autovectorization",
@@ -187,7 +178,7 @@
     "langs": [
      "nimony"
     ],
-    "chars": 333
+    "chars": 288
    },
    {
     "name": "nimony-static-contracts",
@@ -195,7 +186,7 @@
     "langs": [
      "nimony"
     ],
-    "chars": 411
+    "chars": 384
    },
    {
     "name": "nimony-sso-strings",
@@ -204,7 +195,7 @@
      "nim",
      "nimony"
     ],
-    "chars": 442
+    "chars": 335
    },
    {
     "name": "nimony-assembler",
@@ -212,7 +203,7 @@
     "langs": [
      "nimony"
     ],
-    "chars": 398
+    "chars": 269
    }
   ]
  },
@@ -226,7 +217,7 @@
      "nim",
      "nimony"
     ],
-    "chars": 374
+    "chars": 321
    },
    {
     "name": "nim-c-wrappers",
@@ -234,7 +225,7 @@
     "langs": [
      "nim"
     ],
-    "chars": 329
+    "chars": 245
    },
    {
     "name": "nim-porting",
@@ -242,7 +233,7 @@
     "langs": [
      "nim"
     ],
-    "chars": 364
+    "chars": 324
    },
    {
     "name": "nimony-porting",
@@ -258,7 +249,7 @@
     "langs": [
      "nimony"
     ],
-    "chars": 505
+    "chars": 306
    },
    {
     "name": "atlas-dependencies",
@@ -266,7 +257,7 @@
     "langs": [
      "nim"
     ],
-    "chars": 294
+    "chars": 235
    },
    {
     "name": "nim-ci-release",
@@ -282,7 +273,7 @@
     "langs": [
      "nimony"
     ],
-    "chars": 353
+    "chars": 285
    },
    {
     "name": "wine-windows-build-debugging",
@@ -304,7 +295,7 @@
     "langs": [
      "nimony"
     ],
-    "chars": 388
+    "chars": 330
    },
    {
     "name": "nimony-compiler-validation",
@@ -312,7 +303,7 @@
     "langs": [
      "nimony"
     ],
-    "chars": 412
+    "chars": 249
    },
    {
     "name": "nimony-compiler-pr",
@@ -320,7 +311,7 @@
     "langs": [
      "nimony"
     ],
-    "chars": 270
+    "chars": 171
    }
   ]
  }
